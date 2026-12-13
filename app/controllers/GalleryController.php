@@ -59,6 +59,8 @@ class GalleryController {
      * Processes a photo upload
      */
     public function processUpload() {
+        header('Content-Type: application/json');
+
         // The user must be logged in
         if (!isset($_SESSION['user_id'])) {
             echo json_encode(['success' => false, 'message' => 'You must be logged in']);
@@ -189,6 +191,8 @@ class GalleryController {
      * Deletes a photo
      */
     public function delete() {
+        header('Content-Type: application/json');
+
         if (!isset($_SESSION['user_id'])) {
             echo json_encode(['success' => false, 'message' => 'Unauthorized']);
             return;

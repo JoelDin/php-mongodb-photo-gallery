@@ -51,6 +51,9 @@ class UserController {
         $user = $this->userModel->authenticate($login, $password);
         
         if ($user) {
+            // New session ID after login (prevents session fixation)
+            session_regenerate_id(true);
+            
             // Store user data in the session
             $_SESSION['user_id'] = (string)$user['_id'];
             $_SESSION['user_login'] = $user['login'];
@@ -107,12 +110,18 @@ class UserController {
                 throw new Exception('Username, password and email are required');
             }
             
-            if ($password !== $password_confirm) {
-                throw new Exception('Passwords do not match');
+            $login_check = validateLogin($login);
+            if (!$login_check['valid']) {
+                throw new Exception($login_check['error']);
             }
             
-            if (strlen($password) < 6) {
-                throw new Exception('The password must be at least 6 characters long');
+            $password_check = validatePassword($password);
+            if (!$password_check['valid']) {
+                throw new Exception($password_check['error']);
+            }
+            
+            if ($password !== $password_confirm) {
+                throw new Exception('Passwords do not match');
             }
             
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -206,6 +215,8 @@ class UserController {
      * Updates the user profile
      */
     public function updateProfile() {
+        header('Content-Type: application/json');
+
         if (!isset($_SESSION['user_id'])) {
             echo json_encode(['success' => false, 'message' => 'Unauthorized']);
             return;

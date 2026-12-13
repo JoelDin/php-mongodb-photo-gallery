@@ -100,7 +100,8 @@ class PhotoModel {
      */
     public function searchByTitle($title_fragment, $public_only = true) {
         $filter = [
-            'title' => new MongoDB\BSON\Regex($title_fragment, 'i') // Case-insensitive search
+            // User input is escaped so it is matched literally (no regex injection / ReDoS)
+            'title' => new MongoDB\BSON\Regex(preg_quote($title_fragment), 'i') // Case-insensitive search
         ];
         
         if ($public_only) {
@@ -126,7 +127,7 @@ class PhotoModel {
      */
     public function searchByDescription($description_fragment, $public_only = true) {
         $filter = [
-            'description' => new MongoDB\BSON\Regex($description_fragment, 'i')
+            'description' => new MongoDB\BSON\Regex(preg_quote($description_fragment), 'i')
         ];
         
         if ($public_only) {

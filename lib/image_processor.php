@@ -148,7 +148,7 @@ function handleFileUpload($file, $target_dir) {
         }
         
         // Generate a safe file name
-        $filename = generateSafeFilename($file['name']);
+        $filename = generateSafeFilename($file['tmp_name']);
         $target_file = $target_dir . '/' . $filename;
         
         // Move the file

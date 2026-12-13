@@ -185,12 +185,22 @@ function validatePhotoDescription($description) {
 
 /**
  * Generates a safe, unique file name
- * @param string $original_name Original file name
+ * @param string $original_name Path of the uploaded file
+ * @param int|null $image_type IMAGETYPE_* constant (detected from the file when null)
  * @return string
  */
-function generateSafeFilename($original_name) {
-    // Get the extension
-    $extension = strtolower(pathinfo($original_name, PATHINFO_EXTENSION));
+function generateSafeFilename($original_name, $image_type = null) {
+    // The extension comes from the real image type, not from the name sent by the
+    // client: a file called "shell.php" with a valid GIF header must never keep ".php"
+    $extensions = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif'];
+    if ($image_type === null) {
+        $info = @getimagesize($original_name);
+        $image_type = $info ? $info[2] : null;
+    }
+    if (!isset($extensions[$image_type])) {
+        throw new Exception('Unsupported image type');
+    }
+    $extension = $extensions[$image_type];
     
     // Generate a unique name
     $unique_name = uniqid('img_', true) . '.' . $extension;
