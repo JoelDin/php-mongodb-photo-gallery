@@ -81,8 +81,11 @@ function createThumbnail($source_file, $target_dir, $width, $height) {
         }
         
         // Center the image in the thumbnail
-        $x = ($width - $new_width) / 2;
-        $y = ($height - $new_height) / 2;
+        // (GD expects integers: implicit float conversion is deprecated since PHP 8.1)
+        $new_width = (int)round($new_width);
+        $new_height = (int)round($new_height);
+        $x = intdiv($width - $new_width, 2);
+        $y = intdiv($height - $new_height, 2);
         
         // Resize and copy
         imagecopyresampled(
@@ -230,15 +233,15 @@ function resizeImage($source_file, $target_file, $width, $height, $crop = false)
             }
             
             $resized = imagecreatetruecolor($width, $height);
-            imagecopyresampled($resized, $source_image, 0, 0, $x, $y, $width, $height, $new_width, $new_height);
+            imagecopyresampled($resized, $source_image, 0, 0, (int)$x, (int)$y, $width, $height, (int)$new_width, (int)$new_height);
         } else {
             // No crop: keep the aspect ratio
             $aspect_ratio = $orig_width / $orig_height;
             
             if ($width / $height > $aspect_ratio) {
-                $width = $height * $aspect_ratio;
+                $width = (int)round($height * $aspect_ratio);
             } else {
-                $height = $width / $aspect_ratio;
+                $height = (int)round($width / $aspect_ratio);
             }
             
             $resized = imagecreatetruecolor($width, $height);

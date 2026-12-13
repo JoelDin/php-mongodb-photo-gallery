@@ -100,13 +100,14 @@ class GalleryController {
             
             // Save it to the database
             $photo_data = [
-                'title' => $_POST['title'] ?? 'Untitled',
-                'description' => $_POST['description'] ?? '',
+                'title' => mb_substr(trim($_POST['title'] ?? ''), 0, 100) ?: 'Untitled',
+                'description' => mb_substr(trim($_POST['description'] ?? ''), 0, 500),
                 'filename' => $upload_result['filename'],
                 'thumbnail' => $thumbnail_path,
                 'user_id' => $_SESSION['user_id'],
                 'user_login' => $_SESSION['user_login'],
-                'is_public' => isset($_POST['is_public']) ? (bool)$_POST['is_public'] : true
+                // An unchecked checkbox is not sent at all, so a missing value means private
+                'is_public' => !empty($_POST['is_public'])
             ];
             
             $result = $this->photoModel->savePhoto($photo_data);
@@ -179,6 +180,10 @@ class GalleryController {
         // Increase the view counter
         $this->photoModel->incrementViews($photo_id);
         
+        // Author avatar for the detail page
+        $owner = $this->userModel->findById($photo['user_id']);
+        $photo['user_photo'] = $owner['profile_thumbnail'] ?? '';
+        
         $data = [
             'photo' => $photo,
             'title' => $photo['title']
@@ -205,9 +210,12 @@ class GalleryController {
             return;
         }
         
+        $photo = $this->photoModel->getPhotoById($photo_id);
         $result = $this->photoModel->deletePhoto($photo_id, $_SESSION['user_id']);
         
         if ($result) {
+            // Remove the image and its thumbnail from disk as well
+            deleteImageFiles($photo['filename'], PUBLIC_PATH . '/images');
             echo json_encode(['success' => true, 'message' => 'Photo deleted']);
         } else {
             echo json_encode(['success' => false, 'message' => 'The photo could not be deleted']);

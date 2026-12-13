@@ -212,20 +212,18 @@ function clearFieldError(field) {
     }
 }
 
-// Scroll animations
-window.addEventListener('scroll', function() {
-    const scrolled = window.pageYOffset;
-    
-    // Soft reveal effect
-    const photoCards = document.querySelectorAll('.photo-card');
-    photoCards.forEach(card => {
+// Fade photo cards in as they enter the viewport.
+// Cards that are already visible on load are revealed right away
+// (before, they stayed invisible until the user scrolled).
+function revealVisibleCards() {
+    document.querySelectorAll('.photo-card').forEach(card => {
         const rect = card.getBoundingClientRect();
         if (rect.top < window.innerHeight && rect.bottom > 0) {
             card.style.opacity = '1';
             card.style.transform = 'translateY(0)';
         }
     });
-});
+}
 
 // Initial animation state
 document.querySelectorAll('.photo-card').forEach(card => {
@@ -233,6 +231,10 @@ document.querySelectorAll('.photo-card').forEach(card => {
     card.style.transform = 'translateY(20px)';
     card.style.transition = 'opacity 0.5s, transform 0.5s';
 });
+
+window.addEventListener('scroll', revealVisibleCards);
+window.addEventListener('resize', revealVisibleCards);
+requestAnimationFrame(revealVisibleCards);
 
 // Prevent double submit
 document.querySelectorAll('form').forEach(form => {
@@ -245,27 +247,28 @@ document.querySelectorAll('form').forEach(form => {
     });
 });
 
-// Ask before leaving with unsaved changes
+// Ask before leaving with unsaved changes.
+// The search bar is ignored, and submitting any form clears the flag
+// (AJAX forms like the upload form redirect after saving).
 let formChanged = false;
 
-document.querySelectorAll('form input, form textarea, form select').forEach(field => {
-    field.addEventListener('change', function() {
-        formChanged = true;
+document.querySelectorAll('form:not(.search-form)').forEach(form => {
+    form.querySelectorAll('input, textarea, select').forEach(field => {
+        field.addEventListener('change', function() {
+            formChanged = true;
+        });
+    });
+    form.addEventListener('submit', function() {
+        formChanged = false;
     });
 });
 
 window.addEventListener('beforeunload', function(e) {
-    if (formChanged && !document.querySelector('form').submitted) {
+    if (formChanged) {
         e.preventDefault();
         e.returnValue = 'Are you sure you want to leave? Unsaved changes will be lost.';
         return e.returnValue;
     }
-});
-
-document.querySelectorAll('form').forEach(form => {
-    form.addEventListener('submit', function() {
-        this.submitted = true;
-    });
 });
 
 console.log('Web Gallery - scripts loaded');
