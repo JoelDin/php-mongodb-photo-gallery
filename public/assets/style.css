@@ -582,6 +582,243 @@ body {
     margin-top: 2rem;
 }
 
+/* Upload progress */
+.upload-progress {
+    margin-top: 1.5rem;
+}
+
+.progress-bar {
+    height: 8px;
+    background: var(--light-color);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 40%;
+    background: var(--primary-color);
+    border-radius: 4px;
+    animation: progress-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes progress-slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+}
+
+.progress-text,
+.char-counter {
+    color: #777;
+    font-size: 0.85rem;
+}
+
+.upload-message,
+.profile-message {
+    margin-top: 1rem;
+}
+
+/* Sign-up extras */
+.password-strength {
+    margin-top: 0.5rem;
+}
+
+.password-strength div {
+    border-radius: 3px;
+    transition: width 0.3s;
+}
+
+.file-label-small {
+    display: inline-block;
+    padding: 0.6rem 1rem;
+    border: 1px dashed var(--border-color);
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.file-label-small:hover {
+    border-color: var(--primary-color);
+}
+
+.profile-preview {
+    display: none;
+    margin-top: 0.75rem;
+}
+
+.profile-preview img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* Photo detail */
+.photo-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 2rem;
+    background: white;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.photo-detail-image {
+    background: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.photo-detail-image img {
+    display: block;
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+}
+
+.photo-detail-info {
+    padding: 2rem 2rem 2rem 0;
+}
+
+.photo-detail-title {
+    margin-bottom: 1rem;
+}
+
+.photo-detail-author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.photo-detail-author .photo-date {
+    display: block;
+    color: #777;
+    font-size: 0.85rem;
+}
+
+.author-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.author-icon {
+    font-size: 48px;
+    color: #bbb;
+}
+
+.photo-detail-description {
+    margin-bottom: 1.5rem;
+}
+
+.photo-detail-description h3 {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    color: var(--dark-color);
+}
+
+.photo-detail-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 1.5rem;
+    color: #555;
+}
+
+.stat-item i {
+    color: var(--primary-color);
+    margin-right: 0.3rem;
+}
+
+.photo-detail-actions {
+    margin-bottom: 1rem;
+}
+
+/* Search results */
+.search-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.search-query {
+    color: #555;
+    margin-top: 0.5rem;
+}
+
+.search-count {
+    color: #777;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.search-header a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+/* Profile */
+.profile-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    background: white;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+}
+
+.profile-avatar img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-avatar i {
+    font-size: 120px;
+    color: #bbb;
+}
+
+.profile-fullname {
+    font-size: 1.1rem;
+    color: #555;
+}
+
+.profile-email,
+.profile-date {
+    color: #777;
+    margin-top: 0.3rem;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.profile-edit {
+    background: white;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+}
+
+.profile-edit h2 {
+    margin-bottom: 1rem;
+}
+
 /* Footer */
 .footer {
     background-color: var(--dark-color);
@@ -652,5 +889,18 @@ body {
     
     .search-input {
         width: 150px;
+    }
+    
+    .photo-detail {
+        grid-template-columns: 1fr;
+    }
+    
+    .photo-detail-info {
+        padding: 0 1.5rem 1.5rem;
+    }
+    
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
     }
 }
