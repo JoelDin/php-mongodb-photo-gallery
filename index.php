@@ -43,12 +43,15 @@ require_once LIB_PATH . '/validation_service.php';
 require_once LIB_PATH . '/image_processor.php';
 
 // Simple router - parse the URL to pick the controller and action
-$request_uri = $_SERVER['REQUEST_URI'];
-$script_name = dirname($_SERVER['SCRIPT_NAME']);
+// Only the path matters: the query string (e.g. ?id=...) is read through $_GET
+$request_path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/';
+$base_path = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
 
-// Remove the base path from the URI
-$path = str_replace($script_name, '', $request_uri);
-$path = trim($path, '/');
+// Remove the base path (when the app lives in a subdirectory) from the start of the URI
+if ($base_path !== '' && strpos($request_path, $base_path) === 0) {
+    $request_path = substr($request_path, strlen($base_path));
+}
+$path = trim($request_path, '/');
 
 // Split the route into segments
 $segments = explode('/', $path);
@@ -63,8 +66,8 @@ if (empty($path) || $path === 'index.php') {
     $action = 'index';
 }
 
-// Check that the controller exists
-if (!class_exists($controller_name)) {
+// Check that the controller exists (only plain names reach the autoloader)
+if (!preg_match('/^[A-Za-z]+Controller$/', $controller_name) || !class_exists($controller_name)) {
     // Controller not found, show the home page
     $controller_name = 'GalleryController';
     $action = 'index';
@@ -74,8 +77,8 @@ if (!class_exists($controller_name)) {
 try {
     $controller = new $controller_name();
 
-    // Check that the method exists
-    if (method_exists($controller, $action)) {
+    // Only public action methods can be called from a URL (no magic methods, no private helpers)
+    if (strpos($action, '__') !== 0 && is_callable([$controller, $action])) {
         $controller->$action();
     } else {
         // Method not found, fall back to index
