@@ -4,14 +4,14 @@
  * Provides the shared database connection
  */
 
-// MongoDB settings
-define('MONGODB_HOST', 'localhost');
-define('MONGODB_PORT', 27017);
-define('MONGODB_DATABASE', 'web_gallery');
+// MongoDB settings (can be overridden with environment variables)
+define('MONGODB_HOST', getenv('MONGODB_HOST') ?: 'localhost');
+define('MONGODB_PORT', (int)(getenv('MONGODB_PORT') ?: 27017));
+define('MONGODB_DATABASE', getenv('MONGODB_DATABASE') ?: 'web_gallery');
 
 // Authentication settings (optional)
-define('MONGODB_USERNAME', '');
-define('MONGODB_PASSWORD', '');
+define('MONGODB_USERNAME', getenv('MONGODB_USERNAME') ?: '');
+define('MONGODB_PASSWORD', getenv('MONGODB_PASSWORD') ?: '');
 
 /**
  * Returns the low-level MongoDB connection (PECL extension only, no Composer)

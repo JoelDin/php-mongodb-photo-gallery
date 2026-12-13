@@ -19,6 +19,11 @@ define('LIB_PATH', BASE_PATH . '/lib');
 define('PUBLIC_PATH', BASE_PATH . '/public');
 define('VIEWS_PATH', APP_PATH . '/views');
 
+// Composer dependencies (mongodb/mongodb)
+if (file_exists(BASE_PATH . '/vendor/autoload.php')) {
+    require_once BASE_PATH . '/vendor/autoload.php';
+}
+
 // Load the database configuration
 require_once CONFIG_PATH . '/db_connection.php';
 
