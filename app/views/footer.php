@@ -14,7 +14,7 @@
             <h4>Links</h4>
             <ul>
                 <li><a href="/">Home</a></li>
-                <li><a href="/search">Search</a></li>
+                <li><a href="/search/advanced">Advanced Search</a></li>
                 <?php if (isset($_SESSION['user_id'])): ?>
                     <li><a href="/gallery/myPhotos">My Photos</a></li>
                 <?php endif; ?>

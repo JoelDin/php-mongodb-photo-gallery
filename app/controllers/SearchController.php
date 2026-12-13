@@ -15,7 +15,19 @@ class SearchController {
      * Runs a photo search
      */
     public function index() {
-        $query = $_GET['q'] ?? '';
+        // Requests coming from the advanced search form
+        $criteria = [
+            'title' => trim($_GET['title'] ?? ''),
+            'description' => trim($_GET['description'] ?? ''),
+            'author' => trim($_GET['author'] ?? ''),
+            'date_from' => trim($_GET['date_from'] ?? '')
+        ];
+        if (array_filter($criteria)) {
+            $this->advancedResults($criteria);
+            return;
+        }
+        
+        $query = trim($_GET['q'] ?? '');
         $search_type = $_GET['type'] ?? 'title'; // title or description
         
         $photos = [];
@@ -82,6 +94,32 @@ class SearchController {
         ];
         
         $this->loadView('search_advanced', $data);
+    }
+    
+    /**
+     * Runs an advanced search and shows the results
+     * @param array $criteria Non-empty search criteria
+     */
+    private function advancedResults($criteria) {
+        $public_only = !empty($_GET['public_only']);
+        $photos = $this->photoModel->advancedSearch($criteria, $_SESSION['user_id'] ?? null, $public_only);
+        
+        // Human-readable summary, e.g. title "sky", author "alice"
+        $parts = [];
+        foreach ($criteria as $field => $value) {
+            if ($value !== '') {
+                $parts[] = str_replace('_', ' ', $field) . ' "' . $value . '"';
+            }
+        }
+        
+        $data = [
+            'photos' => $photos,
+            'query' => implode(', ', $parts),
+            'search_type' => 'advanced',
+            'title' => 'Advanced Search Results'
+        ];
+        
+        $this->loadView('search_results', $data);
     }
     
     /**

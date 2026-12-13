@@ -8,13 +8,18 @@
         <h1><i class="fas fa-search"></i> Search Results</h1>
         <?php if (!empty($query)): ?>
             <p class="search-query">
-                Searching for "<?php echo htmlspecialchars($query); ?>" 
-                in <?php echo $search_type === 'description' ? 'descriptions' : 'titles'; ?>
+                <?php if ($search_type === 'advanced'): ?>
+                    Searching by <?php echo htmlspecialchars($query); ?>
+                <?php else: ?>
+                    Searching for "<?php echo htmlspecialchars($query); ?>"
+                    in <?php echo $search_type === 'description' ? 'descriptions' : 'titles'; ?>
+                <?php endif; ?>
             </p>
             <p class="search-count">
                 <?php echo count($photos); ?> result(s) found
             </p>
         <?php endif; ?>
+        <p><a href="/search/advanced"><i class="fas fa-search-plus"></i> Advanced search</a></p>
     </div>
     
     <?php if (empty($query)): ?>

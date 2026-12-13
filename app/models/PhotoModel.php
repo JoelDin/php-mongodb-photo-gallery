@@ -146,6 +146,55 @@ class PhotoModel {
     }
     
     /**
+     * Combined search used by the advanced search form.
+     * Every criterion is optional; empty ones are ignored.
+     * @param array $criteria title, description, author, date_from (Y-m-d)
+     * @param string|null $viewer_id Logged-in user, whose private photos may be included
+     * @param bool $public_only Only public photos
+     * @return array
+     */
+    public function advancedSearch($criteria, $viewer_id = null, $public_only = true) {
+        $filter = [];
+        
+        if (!empty($criteria['title'])) {
+            $filter['title'] = new MongoDB\BSON\Regex(preg_quote($criteria['title']), 'i');
+        }
+        if (!empty($criteria['description'])) {
+            $filter['description'] = new MongoDB\BSON\Regex(preg_quote($criteria['description']), 'i');
+        }
+        if (!empty($criteria['author'])) {
+            // Exact username, case-insensitive
+            $filter['user_login'] = new MongoDB\BSON\Regex('^' . preg_quote($criteria['author']) . '$', 'i');
+        }
+        if (!empty($criteria['date_from'])) {
+            $date = DateTime::createFromFormat('!Y-m-d', $criteria['date_from']);
+            if ($date) {
+                $filter['upload_date'] = ['$gte' => new MongoDB\BSON\UTCDateTime($date->getTimestamp() * 1000)];
+            }
+        }
+        
+        // Private photos are only ever visible to their owner
+        if ($public_only || $viewer_id === null) {
+            $filter['is_public'] = true;
+        } else {
+            $filter['$or'] = [
+                ['is_public' => true],
+                ['user_id' => $viewer_id]
+            ];
+        }
+        
+        $cursor = $this->collection->find(
+            $filter,
+            [
+                'sort' => ['upload_date' => -1],
+                'limit' => 50
+            ]
+        );
+        
+        return iterator_to_array($cursor);
+    }
+    
+    /**
      * Returns a photo by ID
      * @param string $photo_id Photo ID
      * @return array|null
