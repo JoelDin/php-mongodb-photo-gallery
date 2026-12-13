@@ -1,0 +1,88 @@
+<?php
+/**
+ * Front Controller - single entry point of the application
+ * Handles every request and dispatches it based on the URL
+ */
+
+// Start the session
+session_start();
+
+// Error reporting for development
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+// Project constants
+define('BASE_PATH', __DIR__);
+define('APP_PATH', BASE_PATH . '/app');
+define('CONFIG_PATH', BASE_PATH . '/config');
+define('LIB_PATH', BASE_PATH . '/lib');
+define('PUBLIC_PATH', BASE_PATH . '/public');
+define('VIEWS_PATH', APP_PATH . '/views');
+
+// Load the database configuration
+require_once CONFIG_PATH . '/db_connection.php';
+
+// Simple autoloader for controllers and models
+spl_autoload_register(function ($class_name) {
+    $directories = [
+        APP_PATH . '/controllers/',
+        APP_PATH . '/models/',
+    ];
+
+    foreach ($directories as $directory) {
+        $file = $directory . $class_name . '.php';
+        if (file_exists($file)) {
+            require_once $file;
+            return;
+        }
+    }
+});
+
+// Load business services
+require_once LIB_PATH . '/validation_service.php';
+require_once LIB_PATH . '/image_processor.php';
+
+// Simple router - parse the URL to pick the controller and action
+$request_uri = $_SERVER['REQUEST_URI'];
+$script_name = dirname($_SERVER['SCRIPT_NAME']);
+
+// Remove the base path from the URI
+$path = str_replace($script_name, '', $request_uri);
+$path = trim($path, '/');
+
+// Split the route into segments
+$segments = explode('/', $path);
+
+// Resolve controller and action
+$controller_name = !empty($segments[0]) ? ucfirst($segments[0]) . 'Controller' : 'GalleryController';
+$action = !empty($segments[1]) ? $segments[1] : 'index';
+
+// Empty route: use the default controller
+if (empty($path) || $path === 'index.php') {
+    $controller_name = 'GalleryController';
+    $action = 'index';
+}
+
+// Check that the controller exists
+if (!class_exists($controller_name)) {
+    // Controller not found, show the home page
+    $controller_name = 'GalleryController';
+    $action = 'index';
+}
+
+// Instantiate the controller and run the action
+try {
+    $controller = new $controller_name();
+
+    // Check that the method exists
+    if (method_exists($controller, $action)) {
+        $controller->$action();
+    } else {
+        // Method not found, fall back to index
+        $controller->index();
+    }
+} catch (Exception $e) {
+    // Error handling
+    http_response_code(500);
+    echo "Error: " . $e->getMessage();
+}

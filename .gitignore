@@ -1,0 +1,12 @@
+/vendor/
+composer.lock
+
+# User uploads
+/public/images/*
+!/public/images/.gitkeep
+/public/profilesfoto/*
+!/public/profilesfoto/.gitkeep
+
+.DS_Store
+.idea/
+.vscode/
